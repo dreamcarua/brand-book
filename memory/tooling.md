@@ -51,7 +51,7 @@
 |---|---|---|
 | Домен | `brand.dreamcar.ua` | CNAME, robots, sitemap, canonical, OG |
 | Supabase project ref | `wotghlaehnvxyeacznvv` | глобальний пошук, Edge Function |
-| Версія кешу SW | `dreamcar-brand-v22` | `service-worker.js`, bump при кожній правці ассетів |
+| Версія кешу SW | `dreamcar-brand-v26` | `service-worker.js`, bump при кожній правці ассетів |
 | Бренд-червоний | `#E30613` | токени, лінк-акценти |
 | Пошта бренду | `vg@dreamcar.ua` | `humans.txt`, `.well-known/security.txt`, футери |
 
