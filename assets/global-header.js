@@ -224,6 +224,34 @@
     } catch (_) {}
   }
 
+  // Закритий розділ: пункт зʼявляється лише після того, як база підтвердила доступ. Решта його не бачить.
+  const GARAGE = { key: 'garage', label: 'МАШИНИ', short: 'МАШИНИ', icon: '🚘', url: TEAM_BASE + '/garage/', active: isTeam && path.startsWith('/garage') };
+  function showGarage(on) {
+    const i = LINKS.indexOf(GARAGE);
+    if (on === (i >= 0)) return;
+    if (on) LINKS.splice(1, 0, GARAGE); else LINKS.splice(i, 1);
+    const nav = document.querySelector('.dc-gh-nav'), panel = document.querySelector('.dc-gh-panel');
+    if (nav) nav.innerHTML = buildNav();
+    if (panel) panel.innerHTML = buildPanel();
+  }
+  async function checkGarage() {
+    if (!isTeam) return;
+    const KEY = 'dc-garage';
+    try {
+      if (localStorage.getItem(KEY) === '1') showGarage(true); // без миготіння меню на кожній сторінці
+      let sb = null;
+      for (let i = 0; i < 40 && !sb; i++) {
+        const c = (window.dcAuth && window.dcAuth.client) || window.supabase;
+        if (c && typeof c.rpc === 'function') sb = c; else await new Promise(r => setTimeout(r, 250));
+      }
+      if (!sb) return;
+      const { data, error } = await sb.rpc('garage_me');
+      if (error) return;
+      if (data === true) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY);
+      showGarage(data === true);
+    } catch (_) {}
+  }
+
   function injectHeader() {
     if (document.querySelector('.dc-gh')) return;
     const homeUrl = isTeam ? TEAM_BASE + '/' : BRAND_BASE + '/';
@@ -266,7 +294,7 @@
       const open = panel.classList.toggle('show');
       setBurgerState(open);
     });
-    panel.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { panel.classList.remove('show'); setBurgerState(false); }));
+    panel.addEventListener('click', (e) => { if (e.target.closest('a')) { panel.classList.remove('show'); setBurgerState(false); } });
     document.addEventListener('click', (e) => {
       if (!panel.classList.contains('show')) return;
       if (panel.contains(e.target) || header.contains(e.target)) return;
@@ -277,6 +305,7 @@
     });
 
     updateNewsBadge();
+    checkGarage();
 
     const searchBtn = header.querySelector('.dc-gh-search-btn');
     let searchOverlay = null;
