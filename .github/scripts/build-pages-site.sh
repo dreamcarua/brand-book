@@ -16,5 +16,8 @@ git ls-files -z | while IFS= read -r -d '' f; do
   case "$lc" in package.json|*/package.json|package-lock.json|*/package-lock.json|tsconfig.json|*/tsconfig.json|*wrangler*|cf-access-policy.json) continue;; esac
   mkdir -p "$OUT/$(dirname "$f")"; cp -p "$f" "$OUT/$f"
 done
+# The logo archive is the only published .zip: linked from index.html and sections/logo.html. No general *.zip rule.
+LOGOS=assets/dreamcar-logos.zip
+if [ -f "$LOGOS" ]; then mkdir -p "$OUT/assets"; cp -p "$LOGOS" "$OUT/$LOGOS"; fi
 touch "$OUT/.nojekyll"
 echo "site: $(find "$OUT" -type f | wc -l) files"
