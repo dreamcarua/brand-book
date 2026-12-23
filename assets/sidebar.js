@@ -19,7 +19,7 @@
 
   // ---- 0. Auto-load global-header.js ----
   // Bump version querystring при кожній зміні global-header.js → CDN/SW беруть свіжу.
-  const GH_VERSION = '20260707-1';
+  const GH_VERSION = '20261223-1';
   if (!document.querySelector('script[src*="global-header.js"]')) {
     const gh = document.createElement('script');
     const onProd = location.hostname === 'brand.dreamcar.ua';
