@@ -1,5 +1,5 @@
 // =====================================================================
-// DreamCar Global Header v1.3 — #352 INVENTORY removed from top menu
+// DreamCar Global Header v2.0 — одне меню за роллю, українські назви, пошук по назвах розділів
 // =====================================================================
 // Універсальний sticky-header для:
 //   • brand.dreamcar.ua (брендбук, всі розділи)
@@ -26,19 +26,51 @@
   const isTeam  = host.includes('team.')  || host.includes('dreamcarua.github.io/dreamcar-team');
   const isDashboard = host.includes('dashboard.');
 
-  // #307 (10.06.2026): новий порядок BRAND→PROJECTS→TASKS→SMM→RETENTION→ONBOARDING→INFO→DASHBOARD.
-  // #352 (12.06.2026): INVENTORY прибрано з top меню — лишається лише блок на /info.html.
-  const LINKS = [
-    { key: 'brand',     label: 'BRAND BOOK',  short: 'BRAND',     icon: '📘', url: BRAND_BASE + '/',                  active: isBrand },
-    { key: 'projects',  label: 'ПРОЄКТИ',     short: 'PROJECTS',  icon: '📁', url: TEAM_BASE + '/projects/',          active: isTeam && (path.startsWith('/projects') || path.startsWith('/general')) },
-    { key: 'tasks',     label: 'TASKS',       short: 'TASKS',     icon: '✅', url: TEAM_BASE + '/tasks/',             active: isTeam && path.startsWith('/tasks') },
-    { key: 'smm',       label: 'SMM',         short: 'SMM',       icon: '🎯', url: TEAM_BASE + '/hq/',                active: isTeam && path.startsWith('/hq') },
-    { key: 'autosvit',  label: 'АВТОСВІТ',    short: 'АВТОСВІТ',  icon: '🚗', url: TEAM_BASE + '/autosvit/',          active: isTeam && path.startsWith('/autosvit') },
-    { key: 'retention', label: 'RETENTION',    short: 'RETENTION', icon: '📬', url: TEAM_BASE + '/retention/',         active: isTeam && path.startsWith('/retention') },
-    { key: 'onboard',   label: 'ONBOARDING',  short: 'ONBOARDING',icon: '🚀', url: TEAM_BASE + '/onboarding.html',    active: isTeam && path.includes('onboarding') },
-    { key: 'info',      label: 'INFO',        short: 'INFO',      icon: 'ℹ️', url: TEAM_BASE + '/info.html',          active: isTeam && (path.includes('info.html') || path.includes('orgchart') || path.startsWith('/news') || path.startsWith('/regulations') || path.startsWith('/inventory') || path.includes('survey')) },
-    { key: 'dashboard', label: 'DASHBOARD',   short: 'DASHBOARD', icon: '📊', url: DASHBOARD_BASE + '/', active: isDashboard },
+  // v2.0: один список пунктів для шапки, панелі «Ще» і пошуку. Назва розділу всюди однакова, українською.
+  // Меню лише показує або ховає посилання. Права, як і раніше, перевіряє база.
+  // only: 'money' = CEO, COO, CFO; 'garage' = лише коли база підтвердила доступ (garage_me).
+  const on = (p) => isTeam && path.startsWith(p);
+  const ITEMS = [
+    { key: 'projects',  g: 'Робота', label: 'Проєкти',   url: TEAM_BASE + '/projects/',  active: on('/projects') || on('/general'), words: 'projects general план акції календар запуск' },
+    { key: 'garage',    g: 'Робота', label: 'Машини',    url: TEAM_BASE + '/garage/',    active: on('/garage'), only: 'garage', words: 'garage авто попит' },
+    { key: 'smm',       g: 'Робота', label: 'SMM',       url: TEAM_BASE + '/hq/',        active: on('/hq'), words: 'смм hq публікації пости контент' },
+    { key: 'retention', g: 'Робота', label: 'Ретеншн',   url: TEAM_BASE + '/retention/', active: on('/retention'), words: 'retention розсилки розсилка email telegram viber' },
+    { key: 'tasks',     g: 'Робота', label: 'Задачі',    url: TEAM_BASE + '/tasks/',     active: on('/tasks'), words: 'tasks завдання справи' },
+    { key: 'autosvit',  g: 'Робота', label: 'Автосвіт',  url: TEAM_BASE + '/autosvit/',  active: on('/autosvit'), words: 'ідеї приводи' },
+    { key: 'comments',  g: 'Робота', label: 'Коментарі', url: TEAM_BASE + '/comments/',  active: on('/comments'), words: 'comments учасники з коментарів instagram' },
+    { key: 'dashboard', g: 'Гроші й цифри', label: 'Дашборд', url: DASHBOARD_BASE + '/', active: isDashboard && !/^\/(finance|kasa)/.test(path), words: 'dashboard аналітика продажі оплати реклама' },
+    { key: 'finance',   g: 'Гроші й цифри', label: 'Фінанси', url: DASHBOARD_BASE + '/finance/', active: isDashboard && path.startsWith('/finance'), only: 'money', words: 'finance p&l прибуток витрати' },
+    { key: 'kasa',      g: 'Гроші й цифри', label: 'Каса',    url: DASHBOARD_BASE + '/kasa/',    active: isDashboard && path.startsWith('/kasa'), only: 'money', words: 'kasa рахунки фоп банк готівка звірка' },
+    { key: 'partners',  g: 'Гроші й цифри', label: 'Партнери', url: TEAM_BASE + '/partners/', active: on('/partners'), only: 'money', words: 'partners' },
+    { key: 'brand',     g: 'Довідка', label: 'Брендбук',   url: BRAND_BASE + '/', active: isBrand, words: 'brand book лого кольори голос' },
+    { key: 'onboard',   g: 'Довідка', label: 'Онбординг',  url: TEAM_BASE + '/onboarding.html', active: isTeam && path.includes('onboarding'), words: 'onboarding навчання новачок' },
+    { key: 'inventory', g: 'Довідка', label: 'Склад',      url: TEAM_BASE + '/inventory/', active: on('/inventory'), words: 'inventory мерч' },
+    { key: 'info',      g: 'Довідка', label: 'Усе інше',   url: TEAM_BASE + '/info.html', active: isTeam && (path.includes('info.html') || path.includes('orgchart') || path.startsWith('/news') || path.startsWith('/regulations') || path.includes('survey')), words: 'info новини регламенти опитування аудиторія news' },
   ];
+  // Що стоїть у рядку шапки. Решта під кнопкою «Ще».
+  const BAR = {
+    money: ['projects', 'garage', 'smm', 'retention', 'dashboard', 'finance', 'kasa'],
+    buyer: ['dashboard'],
+    team:  ['projects', 'garage', 'smm', 'retention', 'tasks', 'dashboard'],
+  };
+  // Розділи всередині сторінок: лише для пошуку.
+  const SECTIONS = [
+    ['SMM', '/hq/#calendar', 'Календар публікацій'], ['SMM', '/hq/#board', 'Дошка погоджень SMM', 'погодження'],
+    ['SMM', '/hq/#library', 'Бібліотека креативів', 'фото відео файли'], ['SMM', '/hq/#checklist', 'Чек-лист проєкту'],
+    ['SMM', '/hq/instagram-analytics.html', 'Instagram-аналітика', 'інстаграм'],
+    ['Ретеншн', '/retention/#board', 'Погодження розсилок'], ['Ретеншн', '/retention/#calendar', 'Календар розсилок'], ['Ретеншн', '/retention/#templates', 'Шаблони розсилок'],
+    ['Проєкти', '/projects/#calendar', 'Зведений календар'], ['Проєкти', '/projects/#all', 'Усі проєкти'],
+    ['Дашборд', 'D/#projects', 'Продажі за проєктами'], ['Дашборд', 'D/#sources', 'Джерела'], ['Дашборд', 'D/#campaigns', 'Кампанії'], ['Дашборд', 'D/#content', 'Оголошення', 'креативи'],
+    ['Дашборд', 'D/#terms', 'Виконавець', 'байєр fortunatos'], ['Дашборд', 'D/#deals', 'Таблиця замовлень', 'угоди оплати клієнт'],
+    ['Дашборд', 'D/meta-analytics/', 'Meta за проєктами', 'реклама facebook roas'], ['Дашборд', 'D/pricing-analysis/', 'Цінова стратегія', 'ціна токена'], ['Дашборд', 'D/upsell-ab/', 'A/B апселу', 'upsell'],
+  ].map((x) => ({ group: x[0], url: x[1][0] === 'D' ? DASHBOARD_BASE + x[1].slice(1) : TEAM_BASE + x[1], label: x[2], words: x[3] || '' }));
+
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} } };
+  let role = isBrand ? '' : (store.get('dc-role') || '');
+  let garage = !isBrand && store.get('dc-garage') === '1';
+  const isMoney = () => ['ceo', 'coo', 'cfo'].includes(role);
+  const allowed = (l) => !l.only || (l.only === 'money' ? isMoney() : garage) || l.active;
+  const barKeys = () => BAR[isMoney() ? 'money' : role === 'buyer' ? 'buyer' : 'team'];
 
   const css = `
     :root {
@@ -72,30 +104,18 @@
     .dc-gh-nav { display: flex; align-items: center; gap: 2px; flex: 1; justify-content: flex-end; overflow-x: auto; scrollbar-width: none; }
     .dc-gh-nav::-webkit-scrollbar { display: none; }
     .dc-gh-nav a {
-      color: #BBB; text-decoration: none;
-      padding: 5px 10px; font-size: 10.5px;
-      letter-spacing: 0.16em; text-transform: uppercase;
-      border: 1px solid transparent;
-      transition: color 120ms, border-color 120ms, background 120ms;
-      white-space: nowrap; border-radius: 3px; position: relative;
+      display: inline-flex; align-items: center; height: 36px; padding: 0 12px;
+      color: #C4C4C4; text-decoration: none; white-space: nowrap; border-radius: 4px;
+      font: 600 14px/1 'Manrope', system-ui, sans-serif;
     }
-    .dc-gh-nav a:hover { color: #fff; border-color: #E30613; background: rgba(227,6,19,0.08); }
-    .dc-gh-nav a.active { color: #E30613; border-color: #E30613; background: rgba(227,6,19,0.12); font-weight: 700; }
-    .dc-gh-nav a .icon { display: none; }
-    .dc-gh-nav a .dc-gh-badge,
-    .dc-gh-panel a .dc-gh-badge {
-      display: inline-block; min-width: 16px; padding: 1px 5px; margin-left: 6px;
-      background: var(--dc-red); color: #fff; border-radius: 8px;
-      font-size: 9px; font-weight: 700; letter-spacing: 0; text-align: center;
-      line-height: 1.3; vertical-align: middle;
-    }
+    .dc-gh-nav a.active, .dc-gh-panel a.active { color: #fff !important; background: rgba(227,6,19,0.18) !important; box-shadow: inset 0 -2px 0 #E30613; }
+    @media (hover: hover) { .dc-gh-nav a:hover, .dc-gh-panel a:hover { color: #fff !important; background: rgba(255,255,255,0.08); } }
     .dc-gh-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .dc-gh-burger {
-      display: none; align-items: center; gap: 8px;
+      display: inline-flex; align-items: center; gap: 8px;
       background: transparent; border: 1px solid #2A2A2A;
       color: #fff; padding: 7px 12px; cursor: pointer;
-      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.18em;
-      text-transform: uppercase; font-weight: 600; line-height: 1; border-radius: 3px;
+      font: 600 14px/1 'Manrope', system-ui, sans-serif; min-height: 36px; border-radius: 4px;
       transition: border-color 120ms, background 120ms;
     }
     .dc-gh-burger:hover { border-color: #E30613; background: rgba(227,6,19,0.06); }
@@ -107,8 +127,7 @@
       display: inline-flex; align-items: center; gap: 8px;
       background: transparent; border: 1px solid #2A2A2A;
       color: #fff; padding: 7px 12px; cursor: pointer;
-      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.18em;
-      text-transform: uppercase; font-weight: 600; line-height: 1; border-radius: 3px;
+      font: 600 14px/1 'Manrope', system-ui, sans-serif; min-height: 36px; border-radius: 4px;
       transition: border-color 120ms, background 120ms; flex-shrink: 0;
     }
     .dc-gh-search-btn:hover { border-color: #E30613; background: rgba(227,6,19,0.06); }
@@ -121,20 +140,20 @@
     .dc-gh-search-overlay-head { display: flex; align-items: center; gap: 12px; padding: 18px 22px; border-bottom: 1px solid #2A2A2A; background: rgba(10,10,10,0.92); }
     .dc-gh-search-overlay-head input { flex: 1; background: transparent; border: none; outline: none; color: #fff; font-family: 'Manrope', sans-serif; font-size: 22px; letter-spacing: 0.01em; padding: 4px 0; }
     .dc-gh-search-overlay-head input::placeholder { color: #555; }
-    .dc-gh-search-overlay-head .dc-gh-search-close { background: transparent; border: 1px solid #2A2A2A; color: #fff; padding: 8px 14px; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em; border-radius: 3px; }
+    .dc-gh-search-overlay-head .dc-gh-search-close { background: transparent; border: 1px solid #2A2A2A; color: #fff; padding: 8px 14px; cursor: pointer; font: 600 14px/1 'Manrope', system-ui, sans-serif; min-height: 44px; border-radius: 4px; }
     .dc-gh-search-overlay-head .dc-gh-search-close:hover { border-color: #E30613; }
     .dc-gh-search-overlay-body { flex: 1; overflow-y: auto; padding: 22px; max-width: 880px; width: 100%; margin: 0 auto; }
     .dc-gh-search-section { margin-bottom: 24px; }
-    .dc-gh-search-section-title { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: #E30613; margin-bottom: 10px; font-weight: 700; }
+    .dc-gh-search-section-title { font: 600 13px/1.3 'Manrope', system-ui, sans-serif; color: #A8A8A8; margin-bottom: 10px; font-weight: 700; }
     .dc-gh-search-result { display: flex; align-items: center; gap: 14px; padding: 12px 14px; margin-bottom: 6px; background: #141414; border: 1px solid #2A2A2A; border-radius: 4px; cursor: pointer; text-decoration: none; color: #fff; transition: border-color 120ms, background 120ms; }
     .dc-gh-search-result:hover { border-color: #E30613; background: rgba(227,6,19,0.06); }
     .dc-gh-search-result .dc-gh-result-icon { font-size: 18px; }
     .dc-gh-search-result .dc-gh-result-info { flex: 1; min-width: 0; }
     .dc-gh-search-result .dc-gh-result-title { font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 600; margin-bottom: 2px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .dc-gh-search-result .dc-gh-result-meta { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #888; letter-spacing: 0.1em; text-transform: uppercase; }
+    .dc-gh-search-result .dc-gh-result-meta { font: 500 13px/1.3 'Manrope', system-ui, sans-serif; color: #A8A8A8; }
     .dc-gh-search-result mark { background: #E30613; color: #fff; padding: 0 2px; }
-    .dc-gh-search-empty { text-align: center; color: #555; font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 60px 20px; letter-spacing: 0.1em; }
-    .dc-gh-search-tip { color: #555; font-size: 11px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.1em; padding: 4px 0; }
+    .dc-gh-search-empty { color: #A8A8A8; font: 500 14px/1.4 'Manrope', system-ui, sans-serif; padding: 12px 0; }
+    .dc-gh-search-tip { color: #888; font-size: 11px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.1em; padding: 4px 0; }
     .dc-gh-search-tip kbd { background: #1f1f1f; border: 1px solid #333; padding: 1px 6px; border-radius: 3px; font-family: inherit; font-size: 10px; }
 
     @media (max-width: 920px) {
@@ -142,19 +161,23 @@
       .dc-gh-logo img { height: 28px; }
       .dc-gh-logo { flex-shrink: 0; }
       .dc-gh-nav { display: none; }
-      .dc-gh-burger { display: inline-flex; }
       .dc-gh-right { flex: 1 1 auto !important; display: flex !important; gap: 6px !important; min-width: 0 !important; justify-content: stretch !important; }
-      .dc-gh-search-btn, .dc-gh-burger { flex: 1 1 0 !important; justify-content: center !important; padding: 8px 6px !important; gap: 6px !important; font-size: 10px !important; letter-spacing: 0.06em !important; min-width: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+      .dc-gh-search-btn, .dc-gh-burger { flex: 1 1 0 !important; justify-content: center !important; padding: 8px 6px !important; gap: 6px !important; font-size: 13px !important; min-width: 0 !important; min-height: 40px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
       .dc-gh-search-btn .dc-gh-search-ico, .dc-gh-burger .dc-gh-burger-icon { font-size: 13px !important; flex-shrink: 0 !important; }
       .dc-gh-search-btn .dc-gh-search-lbl, .dc-gh-burger .dc-gh-burger-label { overflow: hidden !important; text-overflow: ellipsis !important; min-width: 0 !important; }
     }
 
-    .dc-gh-panel { position: fixed !important; top: var(--dc-header-h-mobile) !important; left: 0 !important; right: 0 !important; background: #0A0A0A !important; border-bottom: 1px solid #2A2A2A !important; transform: translateY(-110%); transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1); z-index: calc(var(--dc-z) - 1) !important; padding: 12px !important; max-height: calc(100vh - var(--dc-header-h-mobile)) !important; overflow-y: auto !important; display: flex !important; flex-direction: column !important; gap: 6px !important; width: auto !important; }
-    .dc-gh-panel.show { transform: translateY(0); }
-    .dc-gh-panel a { display: flex !important; align-items: center !important; gap: 12px !important; width: 100% !important; flex: 0 0 auto !important; color: #DDD !important; text-decoration: none !important; padding: 14px 16px !important; font-family: 'JetBrains Mono', monospace !important; font-size: 13px !important; letter-spacing: 0.1em !important; border: 1px solid #2A2A2A !important; margin: 0 !important; border-radius: 3px !important; transition: border-color 120ms, color 120ms, background 120ms !important; box-sizing: border-box !important; text-transform: uppercase !important; font-weight: 500 !important; background: transparent !important; }
-    .dc-gh-panel a:hover, .dc-gh-panel a.active { color: #fff !important; border-color: #E30613 !important; background: rgba(227,6,19,0.08) !important; }
-    .dc-gh-panel a .icon { font-size: 18px !important; line-height: 1 !important; }
-    .dc-gh-panel a .text, .dc-gh-panel a span:not(.icon):not(.dc-gh-badge) { flex: 1 !important; }
+    .dc-gh-panel { position: fixed; top: var(--dc-header-h); right: 12px; z-index: calc(var(--dc-z) + 1); display: none; gap: 20px; padding: 16px; background: #141414; border: 1px solid #2A2A2A; border-radius: 0 0 8px 8px; max-height: calc(100dvh - var(--dc-header-h)); overflow-y: auto; }
+    .dc-gh-panel.show { display: flex; }
+    .dc-gh-group { display: flex; flex-direction: column; gap: 2px; min-width: 160px; }
+    .dc-gh-group b { padding: 0 12px 6px; font: 600 12px/1.3 'Manrope', system-ui, sans-serif; color: #A8A8A8; }
+    .dc-gh-panel a { display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 4px; color: #DDD; text-decoration: none; font: 600 14px/1.2 'Manrope', system-ui, sans-serif; }
+    @media (max-width: 920px) {
+      .dc-gh-panel { top: var(--dc-header-h-mobile); left: 0; right: 0; flex-direction: column; gap: 14px; border-width: 0 0 1px; border-radius: 0; max-height: calc(100dvh - var(--dc-header-h-mobile)); }
+      .dc-gh-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .dc-gh-group b { grid-column: 1 / -1; padding: 0; }
+      .dc-gh-panel a { min-height: 48px; border: 1px solid #2A2A2A; font-size: 15px; }
+    }
 
     body.has-sidebar { padding-top: 0; }
     body.has-sidebar .sidebar { top: 0; height: 100vh; padding-top: calc(var(--dc-header-h) + 28px); }
@@ -187,74 +210,54 @@
   style.textContent = css;
   document.head.appendChild(style);
 
+  const link = (l) => `<a href="${l.url}" data-key="${l.key}"${l.active ? ' class="active" aria-current="page"' : ''}>${l.label}</a>`;
   function buildNav() {
-    return LINKS.map((l) => {
-      const cls = l.active ? ' active' : '';
-      return `<a href="${l.url}" class="${cls}" data-key="${l.key}"><span class="icon">${l.icon}</span><span class="text">${l.short}</span></a>`;
-    }).join('');
+    const keys = barKeys();
+    return ITEMS.filter((l) => allowed(l) && (keys.includes(l.key) || l.active)).map(link).join('');
   }
-
   function buildPanel() {
-    return LINKS.map((l) => {
-      const cls = l.active ? ' active' : '';
-      return `<a href="${l.url}" class="${cls}" data-key="${l.key}"><span class="icon">${l.icon}</span><span>${l.label}</span></a>`;
+    return ['Робота', 'Гроші й цифри', 'Довідка'].map((g) => {
+      const items = ITEMS.filter((l) => l.g === g && allowed(l));
+      return items.length ? `<div class="dc-gh-group"><b>${g}</b>${items.map(link).join('')}</div>` : '';
     }).join('');
   }
-
-  async function updateNewsBadge() {
-    if (!isTeam) return;
-    try {
-      let sb = null;
-      for (let i = 0; i < 20 && !sb; i++) {
-        sb = window.supabase || null;
-        if (!sb) await new Promise(r => setTimeout(r, 200));
-      }
-      if (!sb) return;
-      const { data, error } = await sb.rpc('team_news_unread_count');
-      if (error || !data) return;
-      const count = typeof data === 'number' ? data : (data?.unread_count || 0);
-      if (count <= 0) return;
-      document.querySelectorAll('.dc-gh-nav a[data-key="news"], .dc-gh-panel a[data-key="news"]').forEach(a => {
-        if (a.querySelector('.dc-gh-badge')) return;
-        const badge = document.createElement('span');
-        badge.className = 'dc-gh-badge';
-        badge.textContent = count > 99 ? '99+' : String(count);
-        a.appendChild(badge);
-      });
-    } catch (_) {}
-  }
-
-  // Закритий розділ: пункт зʼявляється лише після того, як база підтвердила доступ. Решта його не бачить.
-  const GARAGE = { key: 'garage', label: 'МАШИНИ', short: 'МАШИНИ', icon: '🚘', url: TEAM_BASE + '/garage/', active: isTeam && path.startsWith('/garage') };
-  function showGarage(on) {
-    const i = LINKS.indexOf(GARAGE);
-    if (on === (i >= 0)) return;
-    if (on) LINKS.splice(1, 0, GARAGE); else LINKS.splice(i, 1);
+  function redraw() {
     const nav = document.querySelector('.dc-gh-nav'), panel = document.querySelector('.dc-gh-panel');
     if (nav) nav.innerHTML = buildNav();
     if (panel) panel.innerHTML = buildPanel();
   }
-  async function checkGarage() {
-    if (!isTeam) return;
-    const KEY = 'dc-garage';
+
+  // Роль і закритий розділ «Машини» дізнаємось у бази; відповідь памʼятаємо, щоб меню не блимало.
+  async function getClient() {
+    for (let i = 0; i < 40; i++) {
+      const c = (window.dcAuth && window.dcAuth.client) || window.supabase;
+      if (c && typeof c.rpc === 'function' && c.auth) return c;
+      await new Promise(r => setTimeout(r, 250));
+    }
+    return null;
+  }
+  async function checkAccess() {
+    if (isBrand) return;
     try {
-      if (localStorage.getItem(KEY) === '1') showGarage(true); // без миготіння меню на кожній сторінці
-      let sb = null;
-      for (let i = 0; i < 40 && !sb; i++) {
-        const c = (window.dcAuth && window.dcAuth.client) || window.supabase;
-        if (c && typeof c.rpc === 'function') sb = c; else await new Promise(r => setTimeout(r, 250));
-      }
+      const sb = await getClient();
       if (!sb) return;
-      const { data, error } = await sb.rpc('garage_me');
-      if (error) return;
-      if (data === true) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY);
-      showGarage(data === true);
+      const { data: s } = await sb.auth.getSession();
+      const id = s && s.session && s.session.user && s.session.user.id;
+      if (!id) return;
+      const [g, u] = await Promise.all([
+        sb.rpc('garage_me'),
+        sb.from('users').select('role').or(`auth_id.eq.${id},auth_id_aliases.cs.{${id}}`).eq('is_active', true).limit(1),
+      ]);
+      const was = role + garage;
+      if (!g.error) { garage = g.data === true; store.set('dc-garage', garage ? '1' : null); }
+      if (!u.error) { role = (u.data && u.data[0] && u.data[0].role) || ''; store.set('dc-role', role || null); }
+      if (role + garage !== was) redraw();
     } catch (_) {}
   }
 
   function injectHeader() {
     if (document.querySelector('.dc-gh')) return;
-    const homeUrl = isTeam ? TEAM_BASE + '/' : BRAND_BASE + '/';
+    const homeUrl = isBrand ? BRAND_BASE + '/' : TEAM_BASE + '/';
     const header = document.createElement('header');
     header.className = 'dc-gh';
     header.innerHTML = `
@@ -264,19 +267,19 @@
       </a>
       <nav class="dc-gh-nav" aria-label="Основна навігація">${buildNav()}</nav>
       <div class="dc-gh-right">
-        <button class="dc-gh-search-btn" aria-label="Глобальний пошук" title="Глобальний пошук (⌘K)">
+        <button class="dc-gh-search-btn" aria-label="Пошук" title="Пошук (⌘K)">
           <span class="dc-gh-search-ico">⌕</span>
-          <span class="dc-gh-search-lbl">Глобальний пошук</span>
+          <span class="dc-gh-search-lbl">Пошук</span>
         </button>
-        <button class="dc-gh-burger" aria-label="Усі системи" aria-expanded="false" title="Усі системи DreamCar">
+        <button class="dc-gh-burger" aria-label="Усі розділи" aria-expanded="false">
           <span class="dc-gh-burger-icon">≡</span>
-          <span class="dc-gh-burger-label">Усі системи</span>
+          <span class="dc-gh-burger-label">Ще</span>
         </button>
       </div>
     `;
     const panel = document.createElement('nav');
     panel.className = 'dc-gh-panel';
-    panel.setAttribute('aria-label', 'Мобільна навігація');
+    panel.setAttribute('aria-label', 'Усі розділи');
     panel.innerHTML = buildPanel();
     document.body.insertBefore(header, document.body.firstChild);
     document.body.insertBefore(panel, document.body.firstChild.nextSibling);
@@ -287,7 +290,7 @@
     function setBurgerState(open) {
       burger.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (burgerIcon) burgerIcon.textContent = open ? '×' : '≡';
-      if (burgerLabel) burgerLabel.textContent = open ? 'Закрити' : 'Усі системи';
+      if (burgerLabel) burgerLabel.textContent = open ? 'Закрити' : 'Ще';
     }
     setBurgerState(false);
     burger.addEventListener('click', () => {
@@ -304,8 +307,7 @@
       if (e.key === 'Escape' && panel.classList.contains('show')) { panel.classList.remove('show'); setBurgerState(false); }
     });
 
-    updateNewsBadge();
-    checkGarage();
+    checkAccess();
 
     const searchBtn = header.querySelector('.dc-gh-search-btn');
     let searchOverlay = null;
@@ -325,25 +327,25 @@
       searchOverlay.className = 'dc-gh-search-overlay';
       searchOverlay.innerHTML = `
         <div class="dc-gh-search-overlay-head">
-          <input type="search" id="dcGhSearchInput" placeholder="Пошук по всіх системах…" autocomplete="off" autocapitalize="off" spellcheck="false" />
-          <button class="dc-gh-search-close" aria-label="Закрити">ESC</button>
+          <input type="search" id="dcGhSearchInput" placeholder="Розділ, публікація, задача, людина…" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <button class="dc-gh-search-close" aria-label="Закрити">Закрити</button>
         </div>
         <div class="dc-gh-search-overlay-body" id="dcGhSearchBody">
           <div class="dc-gh-search-section">
-            <div class="dc-gh-search-section-title">🏠 Системи</div>
+            <div class="dc-gh-search-section-title">Розділи</div>
             <div id="dcGhSearchSystems"></div>
           </div>
           <div class="dc-gh-search-section" id="dcGhSearchLocalSection" style="display:none">
-            <div class="dc-gh-search-section-title">📍 На цій сторінці</div>
+            <div class="dc-gh-search-section-title">На цій сторінці</div>
             <div id="dcGhSearchLocal"></div>
           </div>
-          <div class="dc-gh-search-section" id="dcGhSearchBrandSection" style="display:none">
-            <div class="dc-gh-search-section-title">📘 Brand Book</div>
-            <div id="dcGhSearchBrand"></div>
-          </div>
           <div class="dc-gh-search-section" id="dcGhSearchLiveSection" style="display:none">
-            <div class="dc-gh-search-section-title">📡 Жива база <span id="dcGhSearchLiveLoading" style="color:#888;font-weight:400;letter-spacing:0;text-transform:none;display:none">завантаження…</span></div>
+            <div class="dc-gh-search-section-title">Картки й задачі <span id="dcGhSearchLiveLoading" style="color:#888;font-weight:400;letter-spacing:0;text-transform:none;display:none">завантаження…</span></div>
             <div id="dcGhSearchLive"></div>
+          </div>
+          <div class="dc-gh-search-section" id="dcGhSearchBrandSection" style="display:none">
+            <div class="dc-gh-search-section-title">Брендбук</div>
+            <div id="dcGhSearchBrand"></div>
           </div>
           <div class="dc-gh-search-tip" style="margin-top: 18px;">
             <kbd>↑↓</kbd> навігація · <kbd>↵</kbd> відкрити · <kbd>Esc</kbd> закрити
@@ -355,6 +357,16 @@
       const closeBtn = searchOverlay.querySelector('.dc-gh-search-close');
       closeBtn.addEventListener('click', closeSearch);
       input.addEventListener('input', () => doSearch(input.value));
+      searchOverlay.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Enter') return;
+        const all = [...searchOverlay.querySelectorAll('a.dc-gh-search-result')].filter(a => a.offsetParent);
+        if (e.key === 'Enter') { if (e.target === input && all[0]) { e.preventDefault(); all[0].click(); } return; }
+        e.preventDefault();
+        const i = all.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
+        (i < 0 ? input : all[Math.min(i, all.length - 1)] || input).focus();
+      });
+      // Перехід усередині тієї ж сторінки (#розділ) не перезавантажує її, тож вікно закриваємо самі.
+      searchOverlay.addEventListener('click', (e) => { if (e.target.closest('a.dc-gh-search-result')) closeSearch(); });
       searchOverlay.addEventListener('click', (e) => { if (e.target === searchOverlay) closeSearch(); });
       return searchOverlay;
     }
@@ -371,17 +383,20 @@
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
 
     function renderSystems(q) {
+      const section = searchOverlay.querySelector('#dcGhSearchSystems').parentElement;
       const container = searchOverlay.querySelector('#dcGhSearchSystems');
       const ql = (q || '').toLowerCase().trim();
-      const items = LINKS.filter(l => !ql || l.label.toLowerCase().includes(ql) || l.short.toLowerCase().includes(ql));
+      const hit = (l) => (l.label + ' ' + l.words).toLowerCase().split(/\s+/).some(w => w.startsWith(ql)) || l.label.toLowerCase().includes(ql);
+      const items = ITEMS.filter(l => allowed(l) && (!ql || hit(l))).map(l => ({ url: l.url, label: l.label, meta: l.g }))
+        .concat(ql.length > 1 && role !== 'buyer' ? SECTIONS.filter(hit).map(l => ({ url: l.url, label: l.label, meta: l.group })) : []);
+      section.style.display = items.length ? 'block' : 'none';
       container.innerHTML = items.map(l => `
         <a href="${l.url}" class="dc-gh-search-result">
-          <span class="dc-gh-result-icon">${l.icon}</span>
           <div class="dc-gh-result-info">
             <div class="dc-gh-result-title">${highlight(l.label, q)}</div>
-            <div class="dc-gh-result-meta">${l.url.replace(/^https?:\/\//, '')}</div>
+            <div class="dc-gh-result-meta">${l.meta}</div>
           </div>
-        </a>`).join('') || '<div class="dc-gh-search-empty">— нічого —</div>';
+        </a>`).join('');
     }
     function renderLocal(q) {
       const section = searchOverlay.querySelector('#dcGhSearchLocalSection');
@@ -394,7 +409,6 @@
       section.style.display = 'block';
       container.innerHTML = items.map(p => `
         <a href="#${p.id}" data-page-id="${p.id}" class="dc-gh-search-result">
-          <span class="dc-gh-result-icon">📄</span>
           <div class="dc-gh-result-info">
             <div class="dc-gh-result-title">${highlight(p.label, q)}</div>
             <div class="dc-gh-result-meta">Розділ · ${p.num || ''}</div>
@@ -427,7 +441,6 @@
         container.innerHTML = results.slice(0, 12).map(s => {
           const url = BRAND_BASE + '/sections/' + s.file + (s.hash ? '#' + s.hash : '');
           return `<a href="${url}" target="_blank" rel="noopener" class="dc-gh-search-result">
-            <span class="dc-gh-result-icon">📘</span>
             <div class="dc-gh-result-info">
               <div class="dc-gh-result-title">${highlight(s.title || s.page_title, q)}</div>
               <div class="dc-gh-result-meta">${escapeHtml(s.page_title || s.file)}</div>
@@ -440,14 +453,15 @@
     let liveDebounce = null;
     let liveAbortController = null;
     const liveCache = new Map();
-    const TASK_LABELS = { p1:'P1', p2:'P2', p3:'P3', p4:'P4' };
-    const PUB_STATUS = { draft:'Чернетка', in_work:'В роботі', review:'На погодженні', approved:'Погоджено', rework:'Доопрацювання', published:'Опубліковано' };
+    const TASK_STATUS = { inbox:'Нова', doing:'В роботі', review:'На перевірці', blocked:'Заблоковано', done:'Готово' };
+    const RUN_STATUS = { idea:'Ідея', planning:'Підготовка', active:'Активний', measure:'Підсумки', completed:'Завершено', archived:'Архів' };
+    const PUB_STATUS = { draft:'Чернетка', in_work:'В роботі', review:'На погодженні', approved:'Погоджено', rework:'На доопрацюванні', published:'Опубліковано' };
 
     function renderLive(q) {
       const section = searchOverlay.querySelector('#dcGhSearchLiveSection');
       const container = searchOverlay.querySelector('#dcGhSearchLive');
       const loading = searchOverlay.querySelector('#dcGhSearchLiveLoading');
-      if (!isTeam || !q || q.length < 2) { section.style.display = 'none'; return; }
+      if (isBrand || !q || q.length < 2) { section.style.display = 'none'; return; }
       if (liveCache.has(q)) { renderLiveData(liveCache.get(q), q, section, container, loading); return; }
       if (liveAbortController) try { liveAbortController.abort(); } catch (_) {}
       if (liveDebounce) clearTimeout(liveDebounce);
@@ -469,14 +483,14 @@
           const SB_URL = window.HQ_CONFIG?.SUPABASE_URL || 'https://wotghlaehnvxyeacznvv.supabase.co';
           const SB_KEY = window.HQ_CONFIG?.SUPABASE_ANON_KEY || '';
           const url = `${SB_URL}/functions/v1/global-search?q=${encodeURIComponent(q)}&limit=6`;
-          const r = await fetch(url, { method: 'GET', signal: liveAbortController.signal, headers: { 'Authorization': 'Bearer ' + token, 'apikey': SB_KEY, 'Content-Type': 'application/json' } });
-          if (!r.ok) { container.innerHTML = '<div class="dc-gh-search-empty">— помилка пошуку —</div>'; loading.style.display = 'none'; return; }
+          const r = await fetch(url, { method: 'GET', signal: liveAbortController.signal, headers: { 'Authorization': 'Bearer ' + token, ...(SB_KEY ? { 'apikey': SB_KEY } : {}) } });
+          if (!r.ok) { container.innerHTML = '<div class="dc-gh-search-empty">Картки й задачі зараз не шукаються. Розділи вище працюють.</div>'; loading.style.display = 'none'; return; }
           const data = await r.json();
           liveCache.set(q, data);
           renderLiveData(data, q, section, container, loading);
         } catch (e) {
           if (e.name === 'AbortError') return;
-          container.innerHTML = '<div class="dc-gh-search-empty">— помилка —</div>';
+          container.innerHTML = '<div class="dc-gh-search-empty">Немає звʼязку. Спробуйте ще раз.</div>';
           loading.style.display = 'none';
         }
       }, 250);
@@ -486,16 +500,15 @@
       const r = data?.results || {};
       const TEAM = TEAM_BASE;
       const items = [];
-      (r.publications || []).forEach(p => items.push({ icon: '📝', title: p.title || '(без назви)', meta: 'Публікація · ' + (PUB_STATUS[p.status] || p.status || ''), url: `${TEAM}/hq/#publication/${p.id}` }));
-      (r.tasks || []).forEach(t => { const pri = TASK_LABELS[t.priority] || t.priority || ''; items.push({ icon: '✅', title: t.title || '(без назви)', meta: `Задача · ${pri ? pri + ' · ' : ''}${t.status || ''}`, url: `${TEAM}/tasks/#task/${t.id}` }); });
-      (r.creatives || []).forEach(c => items.push({ icon: c.kind === 'video' ? '🎬' : '🖼', title: c.filename || '(без імені)', meta: `Креатив · ${c.kind || ''}${c.tags ? ' · ' + c.tags : ''}`, url: `${TEAM}/hq/#library` }));
-      (r.launches || []).forEach(l => items.push({ icon: '🚀', title: l.title || l.slug || '(без назви)', meta: `Запуск · ${l.status || ''}`, url: `${TEAM}/hq/#launches` }));
-      (r.users || []).forEach(u => items.push({ icon: '👤', title: u.name || u.email || '(без імені)', meta: `Користувач · ${u.role || ''}${u.email ? ' · ' + u.email : ''}`, url: `${TEAM}/info.html` }));
+      (r.publications || []).forEach(p => items.push({ title: p.title || '(без назви)', meta: 'Публікація · ' + (PUB_STATUS[p.status] || p.status || ''), url: `${TEAM}/hq/#publication/${p.id}` }));
+      (r.tasks || []).forEach(t => items.push({ title: t.title || '(без назви)', meta: 'Задача · ' + (TASK_STATUS[t.status] || t.status || ''), url: `${TEAM}/tasks/#task=${t.id}` }));
+      (r.creatives || []).forEach(c => items.push({ title: c.name || c.filename || '(без імені)', meta: 'Креатив' + ((c.type || c.kind) === 'video' ? ' · відео' : ''), url: `${TEAM}/hq/#library` }));
+      (r.launches || []).forEach(l => items.push({ title: l.name || l.title || '(без назви)', meta: 'Проєкт · ' + (RUN_STATUS[l.status] || l.status || ''), url: `${TEAM}/projects/#project/${l.id}` }));
+      (r.users || []).forEach(u => items.push({ title: u.name || '(без імені)', meta: 'Людина · ' + (u.role || '').toUpperCase(), url: `${TEAM}/info.html` }));
       if (!items.length) { section.style.display = 'none'; return; }
       section.style.display = 'block';
       container.innerHTML = items.map(it => `
         <a href="${it.url}" class="dc-gh-search-result">
-          <span class="dc-gh-result-icon">${it.icon}</span>
           <div class="dc-gh-result-info">
             <div class="dc-gh-result-title">${highlight(it.title, q)}</div>
             <div class="dc-gh-result-meta">${escapeHtml(it.meta)}</div>
