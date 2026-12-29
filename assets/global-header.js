@@ -179,6 +179,18 @@
       .dc-gh-panel a { min-height: 48px; border: 1px solid #2A2A2A; font-size: 15px; }
     }
 
+    /* Світла тема сторінки (dc-theme.js, дашборд): меню теж світле, текст темний */
+    html[data-dc-theme="light"] body .dc-gh, html[data-dc-theme="light"] body .dc-gh-panel { background: #fff !important; border-color: #e1e1e6 !important; color: #0a0a0a !important; }
+    html[data-dc-theme="light"] body .dc-gh-logo-fallback { color: #0a0a0a; }
+    html[data-dc-theme="light"] body .dc-gh-nav { background: transparent !important; }
+    html[data-dc-theme="light"] body :is(.dc-gh-nav, .dc-gh-panel) a { color: #3c3c43 !important; border-color: #e1e1e6; }
+    html[data-dc-theme="light"] body :is(.dc-gh-nav, .dc-gh-panel) a.active { color: #b8050f !important; background: rgba(227,6,19,0.08) !important; }
+    @media (hover: hover) { html[data-dc-theme="light"] body :is(.dc-gh-nav, .dc-gh-panel) a:hover { color: #0a0a0a !important; background: #f0f0f3 !important; } }
+    html[data-dc-theme="light"] body .dc-gh-group b { color: #6b6b73; }
+    html[data-dc-theme="light"] body :is(.dc-gh-burger, .dc-gh-search-btn) { background: #fff !important; color: #0a0a0a !important; border-color: #d4d4d8 !important; }
+    html[data-dc-theme="light"] body :is(.dc-gh-burger, .dc-gh-search-btn):hover { border-color: #E30613 !important; background: #f5f5f7 !important; }
+    html[data-dc-theme="light"] body .dc-gh-search-overlay-head input { background: transparent !important; color: #fff !important; }
+
     body.has-sidebar { padding-top: 0; }
     body.has-sidebar .sidebar { top: 0; height: 100vh; padding-top: calc(var(--dc-header-h) + 28px); }
     @media (max-width: 920px) { body.has-sidebar .sidebar { padding-top: calc(var(--dc-header-h-mobile) + 28px); } }
